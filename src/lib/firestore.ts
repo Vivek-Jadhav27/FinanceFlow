@@ -1,0 +1,368 @@
+import { auth, db } from "./firebase";
+import {
+  collection,
+  addDoc,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  query,
+  orderBy,
+  writeBatch,
+  getDocs,
+  updateDoc,
+} from "firebase/firestore";
+import type { Category, Transaction, RecurringTransaction } from "./types";
+import type { Unsubscribe } from "firebase/firestore";
+import { defaultCategories } from "./data";
+import { subMonths, isBefore, startOfMonth, setDate, endOfDay } from "date-fns";
+
+function getTransactionsCollectionRef() {
+  const user = auth.currentUser;
+  if (!user) throw new Error("User not authenticated");
+  return collection(db, "users", user.uid, "transactions");
+}
+
+function getCategoriesCollectionRef() {
+  const user = auth.currentUser;
+  if (!user) throw new Error("User not authenticated");
+  return collection(db, "users", user.uid, "categories");
+}
+
+function getRecurringTransactionsCollectionRef() {
+  const user = auth.currentUser;
+  if (!user) throw new Error("User not authenticated");
+  return collection(db, "users", user.uid, "recurringTransactions");
+}
+
+export async function addInitialCategories(userId: string) {
+  const batch = writeBatch(db);
+  const categoriesCollectionRef = collection(db, "users", userId, "categories");
+
+  defaultCategories.forEach((category) => {
+    const docRef = doc(categoriesCollectionRef);
+    batch.set(docRef, { ...category, isCustom: false });
+  });
+
+  await batch.commit();
+}
+
+export async function addTransaction(
+  transaction: Omit<Transaction, "id" | "date"> & { date: Date }
+) {
+  try {
+    const data = {
+      ...transaction,
+      date: transaction.date.toISOString(),
+    };
+    await addDoc(getTransactionsCollectionRef(), data);
+  } catch (error) {
+    console.error("Error adding transaction: ", error);
+    throw new Error("Failed to add transaction");
+  }
+}
+
+export async function updateTransaction(
+  id: string,
+  transaction: Omit<Transaction, "id">
+) {
+  try {
+    const docRef = doc(getTransactionsCollectionRef(), id);
+    const data = {
+      ...transaction,
+      date: transaction.date.toISOString(),
+    };
+    await updateDoc(docRef, data);
+  } catch (error) {
+    console.error("Error updating transaction: ", error);
+    throw new Error("Failed to update transaction");
+  }
+}
+
+export async function deleteTransaction(id: string) {
+  try {
+    await deleteDoc(doc(getTransactionsCollectionRef(), id));
+  } catch (error) {
+    console.error("Error deleting transaction: ", error);
+    throw new Error("Failed to delete transaction");
+  }
+}
+
+export async function deleteTransactions(ids: string[]) {
+  try {
+    const batch = writeBatch(db);
+    ids.forEach((id) => {
+      const docRef = doc(getTransactionsCollectionRef(), id);
+      batch.delete(docRef);
+    });
+    await batch.commit();
+  } catch (error) {
+    console.error("Error deleting transactions: ", error);
+    throw new Error("Failed to delete transactions");
+  }
+}
+
+export function listenToTransactions(
+  callback: (transactions: Transaction[]) => void
+): Unsubscribe | (() => void) {
+  const user = auth.currentUser;
+  if (!user) {
+    callback([]);
+    return () => {}; // Return a no-op unsubscribe function
+  }
+
+  const q = query(getTransactionsCollectionRef(), orderBy("date", "desc"));
+
+  const unsubscribe = onSnapshot(
+    q,
+    (querySnapshot) => {
+      const transactions: Transaction[] = [];
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        transactions.push({
+          id: doc.id,
+          amount: data.amount,
+          type: data.type,
+          category: data.category,
+          date: new Date(data.date),
+          notes: data.notes,
+        });
+      });
+      callback(transactions);
+    },
+    (error) => {
+      console.error("Error listening to transactions: ", error);
+    }
+  );
+
+  return unsubscribe;
+}
+
+export async function addCategory(
+  category: Omit<Category, "id" | "isCustom" | "budget">
+) {
+  try {
+    await addDoc(getCategoriesCollectionRef(), {
+      ...category,
+      isCustom: true,
+      budget: 0,
+    });
+  } catch (error) {
+    console.error("Error adding category: ", error);
+    throw new Error("Failed to add category");
+  }
+}
+
+export async function updateCategory(id: string, data: Partial<Category>) {
+  try {
+    const docRef = doc(getCategoriesCollectionRef(), id);
+    await updateDoc(docRef, data);
+  } catch (error) {
+    console.error("Error updating category: ", error);
+    throw new Error("Failed to update category");
+  }
+}
+
+export async function deleteCategory(id: string) {
+  try {
+    await deleteDoc(doc(getCategoriesCollectionRef(), id));
+  } catch (error) {
+    console.error("Error deleting category: ", error);
+    throw new Error("Failed to delete category");
+  }
+}
+
+export function listenToCategories(
+  callback: (categories: Category[]) => void
+): Unsubscribe | (() => void) {
+  const user = auth.currentUser;
+  if (!user) {
+    callback([]);
+    return () => {};
+  }
+
+  const q = query(getCategoriesCollectionRef(), orderBy("name"));
+
+  const unsubscribe = onSnapshot(
+    q,
+    (querySnapshot) => {
+      const categories: Category[] = [];
+      if (querySnapshot.empty) {
+        // Handled by auth context, but as a fallback
+        addInitialCategories(user.uid);
+      }
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        categories.push({
+          id: doc.id,
+          name: data.name,
+          icon: data.icon,
+          type: data.type,
+          color: data.color,
+          isCustom: data.isCustom,
+          budget: data.budget,
+        });
+      });
+      callback(categories);
+    },
+    (error) => {
+      console.error("Error listening to categories: ", error);
+    }
+  );
+
+  return unsubscribe;
+}
+
+export async function addRecurringTransaction(
+  transaction: Omit<RecurringTransaction, "id" | "lastGenerated">
+) {
+  try {
+    const data = {
+      ...transaction,
+      // Set lastGenerated to a month ago to ensure it runs on the next check
+      lastGenerated: subMonths(new Date(), 1).toISOString(),
+    };
+    await addDoc(getRecurringTransactionsCollectionRef(), data);
+  } catch (error) {
+    console.error("Error adding recurring transaction: ", error);
+    throw new Error("Failed to add recurring transaction");
+  }
+}
+
+export async function deleteRecurringTransaction(id: string) {
+  try {
+    await deleteDoc(doc(getRecurringTransactionsCollectionRef(), id));
+  } catch (error) {
+    console.error("Error deleting recurring transaction: ", error);
+    throw new Error("Failed to delete recurring transaction");
+  }
+}
+
+export function listenToRecurringTransactions(
+  callback: (transactions: RecurringTransaction[]) => void
+): Unsubscribe | (() => void) {
+  const user = auth.currentUser;
+  if (!user) {
+    callback([]);
+    return () => {};
+  }
+
+  const q = query(
+    getRecurringTransactionsCollectionRef(),
+    orderBy("dayOfMonth")
+  );
+
+  const unsubscribe = onSnapshot(
+    q,
+    (querySnapshot) => {
+      const transactions: RecurringTransaction[] = [];
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        transactions.push({
+          id: doc.id,
+          amount: data.amount,
+          type: data.type,
+          category: data.category,
+          dayOfMonth: data.dayOfMonth,
+          notes: data.notes,
+          lastGenerated: new Date(data.lastGenerated),
+        });
+      });
+      callback(transactions);
+    },
+    (error) => {
+      console.error("Error listening to recurring transactions: ", error);
+    }
+  );
+  return unsubscribe;
+}
+
+export async function getRecurringTransactions(): Promise<
+  RecurringTransaction[]
+> {
+  const user = auth.currentUser;
+  if (!user) return [];
+
+  const q = query(getRecurringTransactionsCollectionRef());
+  const querySnapshot = await getDocs(q);
+
+  const transactions: RecurringTransaction[] = [];
+  querySnapshot.forEach((doc) => {
+    const data = doc.data();
+    transactions.push({
+      id: doc.id,
+      amount: data.amount,
+      type: data.type,
+      category: data.category,
+      dayOfMonth: data.dayOfMonth,
+      notes: data.notes,
+      lastGenerated: new Date(data.lastGenerated),
+    });
+  });
+  return transactions;
+}
+
+export async function updateRecurringTransaction(
+  id: string,
+  data: Partial<RecurringTransaction>
+) {
+  try {
+    const docRef = doc(getRecurringTransactionsCollectionRef(), id);
+    const updateData: any = { ...data };
+    if (data.lastGenerated) {
+      updateData.lastGenerated = data.lastGenerated.toISOString();
+    }
+    await updateDoc(docRef, updateData);
+  } catch (error) {
+    console.error("Error updating recurring transaction: ", error);
+    throw new Error("Failed to update recurring transaction");
+  }
+}
+
+export async function generateDueRecurringTransactions(
+  onTransactionGenerated: (message: string) => void
+) {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const now = new Date();
+  const startOfCurrentMonth = startOfMonth(now);
+  const recurringRules = await getRecurringTransactions();
+
+  for (const rule of recurringRules) {
+    const lastGenerated = rule.lastGenerated;
+    // Set the due date for the current month at the end of that day
+    const dueDateInMonth = endOfDay(
+      setDate(startOfCurrentMonth, rule.dayOfMonth)
+    );
+
+    // Check if:
+    // 1. The transaction for the current month hasn't been generated yet (lastGenerated is from a previous month).
+    // 2. The due date for this month has already passed.
+    if (
+      isBefore(lastGenerated, startOfCurrentMonth) &&
+      isBefore(dueDateInMonth, now)
+    ) {
+      try {
+        await addTransaction({
+          amount: rule.amount,
+          type: rule.type,
+          category: rule.category,
+          date: dueDateInMonth,
+          notes: `(Recurring) ${rule.notes || rule.category}`,
+        });
+
+        // Update the lastGenerated date for the rule to now
+        await updateRecurringTransaction(rule.id, { lastGenerated: now });
+
+        onTransactionGenerated(
+          `Your recurring transaction for ${rule.category} has been added.`
+        );
+      } catch (error) {
+        console.error("Failed to generate recurring transaction:", error);
+        throw new Error(
+          `Could not create the transaction for ${rule.category}.`
+        );
+      }
+    }
+  }
+}
