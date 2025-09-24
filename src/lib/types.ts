@@ -18,7 +18,6 @@ export type Category = {
   type: TransactionType | 'all';
   color: string;
   isCustom: boolean;
-  budget?: number;
 };
 
 export type RecurringTransaction = {
@@ -29,4 +28,12 @@ export type RecurringTransaction = {
   dayOfMonth: number;
   notes?: string;
   lastGenerated: Date;
+};
+
+export type Budget = {
+    id: string; // Composite key of year-month-categoryId
+    year: number;
+    month: number; // 1-12
+    categoryId: string;
+    amount: number;
 };

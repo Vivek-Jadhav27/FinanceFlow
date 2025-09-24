@@ -13,25 +13,32 @@ import { Progress } from '@/components/ui/progress';
 import { useMemo } from 'react';
 import type { Transaction } from '@/lib/types';
 import { getIconForCategory } from '@/lib/data';
+import { useBudgets } from '@/hooks/use-budgets';
 
 interface BudgetProgressProps {
   transactions: Transaction[];
+  month: number;
+  year: number;
 }
 
-export default function BudgetProgress({ transactions }: BudgetProgressProps) {
-  const { categories, loading } = useCategories();
+export default function BudgetProgress({ transactions, month, year }: BudgetProgressProps) {
+  const { categories, loading: categoriesLoading } = useCategories('expense');
+  const { budgets, loading: budgetsLoading } = useBudgets(year, month);
 
-  const expenseCategoriesWithBudget = useMemo(() => {
-    return categories.filter((c) => c.type === 'expense' && c.budget && c.budget > 0);
+  const categoriesById = useMemo(() => {
+    return new Map(categories.map(c => [c.id, c]));
   }, [categories]);
 
   const spendingByCategory = useMemo(() => {
     const spendingMap = new Map<string, number>();
     transactions.forEach((t) => {
-      spendingMap.set(t.category, (spendingMap.get(t.category) || 0) + t.amount);
+        const category = categories.find(c => c.name === t.category)
+        if (category) {
+            spendingMap.set(category.id, (spendingMap.get(category.id) || 0) + t.amount);
+        }
     });
     return spendingMap;
-  }, [transactions]);
+  }, [transactions, categories]);
   
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -39,6 +46,8 @@ export default function BudgetProgress({ transactions }: BudgetProgressProps) {
       currency: 'INR',
     }).format(amount);
   };
+  
+  const loading = categoriesLoading || budgetsLoading;
 
   if (loading) {
     return (
@@ -54,7 +63,7 @@ export default function BudgetProgress({ transactions }: BudgetProgressProps) {
     );
   }
   
-  if (expenseCategoriesWithBudget.length === 0) {
+  if (budgets.length === 0) {
     return (
       <div className="flex h-[350px] items-center justify-center text-center text-muted-foreground">
         No budgets set for this month.
@@ -66,10 +75,12 @@ export default function BudgetProgress({ transactions }: BudgetProgressProps) {
 
   return (
     <div className="space-y-6">
-      {expenseCategoriesWithBudget.map((category) => {
-        const spent = spendingByCategory.get(category.name) || 0;
-        const budget = category.budget!;
-        const progress = Math.min((spent / budget) * 100, 100);
+      {budgets.map((budget) => {
+        const category = categoriesById.get(budget.categoryId);
+        if (!category) return null;
+
+        const spent = spendingByCategory.get(category.id) || 0;
+        const progress = Math.min((spent / budget.amount) * 100, 100);
         const Icon = getIconForCategory(category.icon);
         
         let progressColor = 'bg-primary';
@@ -77,14 +88,14 @@ export default function BudgetProgress({ transactions }: BudgetProgressProps) {
         else if (progress > 75) progressColor = 'bg-yellow-500';
 
         return (
-          <div key={category.id}>
+          <div key={budget.id}>
             <div className="mb-1 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Icon className="h-4 w-4 text-muted-foreground" />
                 <span className="font-medium">{category.name}</span>
               </div>
               <span className="text-sm text-muted-foreground">
-                {formatCurrency(spent)} / {formatCurrency(budget)}
+                {formatCurrency(spent)} / {formatCurrency(budget.amount)}
               </span>
             </div>
             <Progress value={progress} className="h-2" indicatorClassName={progressColor} />

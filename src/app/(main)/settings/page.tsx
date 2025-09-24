@@ -13,7 +13,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/context/auth-context';
 import Link from 'next/link';
-import CategoryManager from '@/components/settings/category-manager';
+import BudgetManager from '@/components/settings/budget-manager';
 import RecurringTransactionManager from '@/components/settings/recurring-transaction-manager';
 
 export default function SettingsPage() {
@@ -30,7 +30,7 @@ export default function SettingsPage() {
         </CardHeader>
       </Card>
 
-      <CategoryManager />
+      <BudgetManager />
       
       <RecurringTransactionManager />
 

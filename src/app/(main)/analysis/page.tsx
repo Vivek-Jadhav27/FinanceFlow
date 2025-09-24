@@ -29,6 +29,9 @@ export default function AnalysisPage() {
   );
 
   const expenseTransactions = filteredTransactions.filter((t) => t.type === 'expense');
+  
+  const month = currentDate.getMonth() + 1;
+  const year = currentDate.getFullYear();
 
   if (loading) {
     return (
@@ -89,7 +92,7 @@ export default function AnalysisPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <BudgetProgress transactions={expenseTransactions} />
+            <BudgetProgress transactions={expenseTransactions} month={month} year={year} />
           </CardContent>
         </Card>
       </div>
