@@ -81,7 +81,7 @@ export default function FinancialChat({ transactions }: { transactions: Transact
   };
 
   return (
-    <div className="flex h-[450px] flex-col">
+    <div className="flex h-full flex-col">
       <ScrollArea className="flex-1" ref={scrollAreaRef}>
         <div className="space-y-4 p-4">
           {messages.length === 0 && (
