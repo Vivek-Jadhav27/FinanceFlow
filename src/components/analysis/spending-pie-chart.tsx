@@ -85,7 +85,7 @@ export default function SpendingPieChart({ transactions }: SpendingPieChartProps
       <RechartsPieChart>
         <ChartTooltip
           cursor={false}
-          content={<ChartTooltipContent hideLabel formatter={(value: number) => formatCurrency(value)} />}
+          content={<ChartTooltipContent formatter={(value: number) => formatCurrency(value)} />}
         />
         <Pie
           data={chartData}

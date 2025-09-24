@@ -199,7 +199,23 @@ const ChartTooltipContent = React.forwardRef<
                 )}
               >
                 {formatter && item?.value !== undefined && item.name ? (
-                  formatter(item.value, item.name, item, index, item.payload)
+                   <div className="flex flex-1 justify-between">
+                    <div
+                      className={cn(
+                        "flex flex-1 justify-between leading-none",
+                        nestLabel ? "items-end" : "items-center"
+                      )}
+                    >
+                      <div className="grid gap-1.5">
+                        <span className="text-muted-foreground">
+                          {itemConfig?.label || item.name}
+                        </span>
+                      </div>
+                        <span className="font-mono font-medium tabular-nums text-foreground">
+                          {formatter(item.value, item.name, item, index, item.payload)}
+                        </span>
+                    </div>
+                   </div>
                 ) : (
                   <>
                     {itemConfig?.icon ? (
