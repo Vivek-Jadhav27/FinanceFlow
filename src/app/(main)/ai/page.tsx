@@ -53,17 +53,31 @@ export default function AiPage() {
 
   if (loading) {
     return (
-       <div className="space-y-6">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-           <Skeleton className="h-96" />
-           <Skeleton className="h-96" />
+      <div className="grid h-full flex-1 grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+            <Skeleton className="h-96" />
+        </div>
+        <div className="lg:col-span-1">
+            <Skeleton className="h-96" />
         </div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
+    <div className="grid h-full flex-1 grid-cols-1 gap-6 lg:grid-cols-3">
+      <main className="space-y-6 lg:col-span-2">
+         <Card className='h-full'>
+            <CardHeader>
+                <CardTitle>Financial Assistant</CardTitle>
+                <CardDescription>Ask questions about your transactions.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <FinancialChat transactions={transactions} />
+            </CardContent>
+        </Card>
+      </main>
+      <aside className="lg:col-span-1">
         <Card>
           <CardHeader className='flex-row items-center justify-between'>
             <div>
@@ -74,7 +88,7 @@ export default function AiPage() {
             </div>
              <Button onClick={handleGenerateInsights} disabled={insightsLoading}>
                 <Wand2 className="mr-2 h-4 w-4" />
-                {insightsLoading ? 'Generating...' : 'Generate Insights'}
+                {insightsLoading ? 'Generating...' : 'Generate'}
             </Button>
           </CardHeader>
           <CardContent>
@@ -92,21 +106,12 @@ export default function AiPage() {
             )}
             {!insightsLoading && !insights && (
               <div className="flex h-24 items-center justify-center text-muted-foreground">
-                Click "Generate Insights" to get an AI summary of your spending.
+                Click "Generate" to get an AI summary of your spending.
               </div>
             )}
           </CardContent>
         </Card>
-
-        <Card>
-            <CardHeader>
-                <CardTitle>Financial Assistant</CardTitle>
-                <CardDescription>Ask questions about your transactions.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <FinancialChat transactions={transactions} />
-            </CardContent>
-        </Card>
+      </aside>
     </div>
   );
 }

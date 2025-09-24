@@ -52,7 +52,7 @@ function MainApp({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="flex-1">
-        <div className="container mx-auto p-4 sm:p-6">{children}</div>
+        <div className="container mx-auto p-4 sm:px-6">{children}</div>
       </main>
     </div>
   );
