@@ -10,8 +10,7 @@ import {
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { PlusCircle, Trash, Save } from 'lucide-react';
+import { PlusCircle, Trash } from 'lucide-react';
 import { getIconForCategory } from '@/lib/data';
 import {
   AlertDialog,
@@ -24,18 +23,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { deleteCategory, updateCategory } from '@/lib/firestore';
+import { deleteCategory } from '@/lib/firestore';
 import { toast } from '@/hooks/use-toast';
 import { AddCategoryDialog } from './add-category-dialog';
-import { useState } from 'react';
-import type { Category } from '@/lib/types';
-import { useDebounce } from 'use-debounce';
-
 
 export default function CategoryManager() {
   const { categories, loading } = useCategories();
-  const [budgets, setBudgets] = useState<Record<string, number | undefined>>({});
-  const [debouncedBudgets] = useDebounce(budgets, 1000);
 
   const handleDelete = async (id: string) => {
     try {
@@ -45,22 +38,6 @@ export default function CategoryManager() {
       toast({ variant: 'destructive', title: 'Failed to delete category' });
     }
   };
-  
-  const handleBudgetChange = (id: string, value: string) => {
-    const newBudgets = { ...budgets, [id]: value === '' ? undefined : Number(value) };
-    setBudgets(newBudgets);
-  };
-  
-  const handleSaveBudget = async (id: string) => {
-    const budget = debouncedBudgets[id];
-    if (budget === undefined) return;
-    try {
-      await updateCategory(id, { budget });
-      toast({ title: 'Budget updated successfully' });
-    } catch (error) {
-      toast({ variant: 'destructive', title: 'Failed to update budget' });
-    }
-  }
 
   const renderCategoryList = (title: string, list: typeof categories) => (
     <div>
@@ -68,7 +45,6 @@ export default function CategoryManager() {
       <div className="space-y-2">
         {list.map((c) => {
           const Icon = getIconForCategory(c.icon);
-          const budgetValue = budgets[c.id] !== undefined ? budgets[c.id] : c.budget;
           return (
             <div
               key={c.id}
@@ -79,19 +55,6 @@ export default function CategoryManager() {
                 <span className="flex-1">{c.name}</span>
               </div>
               <div className="flex items-center gap-2">
-                {c.type === 'expense' && (
-                  <div className="relative">
-                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">₹</span>
-                    <Input
-                      type="number"
-                      placeholder="Budget"
-                      value={budgetValue ?? ''}
-                      onChange={(e) => handleBudgetChange(c.id, e.target.value)}
-                      onBlur={() => handleSaveBudget(c.id)}
-                      className="h-8 w-28 pl-6 pr-2"
-                    />
-                  </div>
-                )}
                 {c.isCustom && (
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
@@ -128,9 +91,9 @@ export default function CategoryManager() {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-          <CardTitle>Categories & Budgets</CardTitle>
+          <CardTitle>Categories</CardTitle>
           <CardDescription>
-            Manage your transaction categories and set monthly budgets.
+            Manage your transaction categories.
           </CardDescription>
         </div>
         <AddCategoryDialog>

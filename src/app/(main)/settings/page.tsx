@@ -15,6 +15,7 @@ import { useAuth } from '@/context/auth-context';
 import Link from 'next/link';
 import BudgetManager from '@/components/settings/budget-manager';
 import RecurringTransactionManager from '@/components/settings/recurring-transaction-manager';
+import CategoryManager from '@/components/settings/category-manager';
 
 export default function SettingsPage() {
   const { user, logout } = useAuth();
@@ -30,6 +31,7 @@ export default function SettingsPage() {
         </CardHeader>
       </Card>
 
+      <CategoryManager />
       <BudgetManager />
       
       <RecurringTransactionManager />
