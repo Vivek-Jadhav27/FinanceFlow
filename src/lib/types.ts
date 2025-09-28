@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import { Timestamp } from 'firebase/firestore';
 
 export type TransactionType = 'income' | 'expense';
 
@@ -37,3 +37,16 @@ export type Budget = {
     categoryId: string;
     amount: number;
 };
+
+
+export interface Goal {
+  id: string;
+  userId: string;
+  name: string;
+  targetAmount: number;
+  savedAmount: number;
+  targetDate: Timestamp;
+  category?: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}

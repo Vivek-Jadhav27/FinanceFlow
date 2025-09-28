@@ -2,12 +2,13 @@
 
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Calendar, PieChart, Settings, ListChecks, Wand2 } from 'lucide-react';
+import { Calendar, PieChart, Settings, ListChecks, Wand2, Target } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const links = [
   { href: '/dashboard', label: 'Dashboard', icon: Calendar },
   { href: '/transactions', label: 'Transactions', icon: ListChecks },
+  { href: '/goals', label: 'Goals', icon: Target },
   { href: '/analysis', label: 'Analysis', icon: PieChart },
   { href: '/ai', label: 'AI', icon: Wand2 },
   { href: '/settings', label: 'Settings', icon: Settings },

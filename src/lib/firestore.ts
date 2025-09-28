@@ -10,12 +10,14 @@ import {
   writeBatch,
   getDocs,
   updateDoc,
+  Timestamp
 } from "firebase/firestore";
-import type { Category, Transaction, RecurringTransaction } from "./types";
+import type { Category, Transaction, RecurringTransaction, Goal } from "./types";
 import type { Unsubscribe } from "firebase/firestore";
 import { defaultCategories } from "./data";
 import { subMonths, isBefore, startOfMonth, setDate, endOfDay } from "date-fns";
 
+// Transaction Functions
 function getTransactionsCollectionRef() {
   const user = auth.currentUser;
   if (!user) throw new Error("User not authenticated");
@@ -199,7 +201,6 @@ export function listenToCategories(
           type: data.type,
           color: data.color,
           isCustom: data.isCustom,
-          budget: data.budget,
         });
       });
       callback(categories);
@@ -365,4 +366,52 @@ export async function generateDueRecurringTransactions(
       }
     }
   }
+}
+
+
+// Goals Functions
+function getGoalsCollectionRef() {
+  const user = auth.currentUser;
+  if (!user) throw new Error("User not authenticated");
+  return collection(db, "users", user.uid, "goals");
+}
+
+export async function addGoal(goal: Omit<Goal, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'savedAmount'>) {
+    const user = auth.currentUser;
+    if (!user) throw new Error("User not authenticated");
+
+    await addDoc(getGoalsCollectionRef(), {
+        ...goal,
+        userId: user.uid,
+        savedAmount: 0,
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now(),
+    });
+}
+
+export async function updateGoal(id: string, data: Partial<Omit<Goal, 'id' | 'userId' | 'createdAt'>>) {
+    const docRef = doc(getGoalsCollectionRef(), id);
+    await updateDoc(docRef, {
+        ...data,
+        updatedAt: Timestamp.now(),
+    });
+}
+
+export async function deleteGoal(id: string) {
+    await deleteDoc(doc(getGoalsCollectionRef(), id));
+}
+
+export function listenToGoals(callback: (goals: Goal[]) => void): Unsubscribe {
+    const user = auth.currentUser;
+    if (!user) return () => {};
+
+    const q = query(getGoalsCollectionRef(), orderBy("targetDate", "asc"));
+
+    return onSnapshot(q, (querySnapshot) => {
+        const goals = querySnapshot.docs.map(doc => ({
+            id: doc.id,
+            ...(doc.data() as Omit<Goal, 'id'>)
+        }));
+        callback(goals);
+    });
 }
