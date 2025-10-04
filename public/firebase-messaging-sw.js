@@ -2,12 +2,12 @@ importScripts("https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js");
 importScripts("https://www.gstatic.com/firebasejs/8.10.0/firebase-messaging.js");
 
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: "AIzaSyD2Hh-3HO0ctRblv15C5chei5WA3d7Z8fw",
+  authDomain: "studio-439315979-f1cf4.firebaseapp.com",
+  projectId: "studio-439315979-f1cf4",
+  storageBucket: "studio-439315979-f1cf4.appspot.com",
+  messagingSenderId: "178536193420",
+  appId: "1:178536193420:web:72415ce4f1cc314a8ecaa9",
 };
 
 firebase.initializeApp(firebaseConfig);
