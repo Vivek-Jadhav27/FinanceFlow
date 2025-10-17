@@ -55,7 +55,6 @@ export function CategoryForm({ onFormSubmit }: { onFormSubmit: () => void }) {
         type: values.type,
         icon: values.name.charAt(0).toUpperCase(),
         color: generateColor(),
-        budget: values.type === 'expense' ? values.budget : undefined,
       });
       toast({
         title: 'Category added',

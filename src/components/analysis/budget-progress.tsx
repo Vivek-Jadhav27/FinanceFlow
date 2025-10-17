@@ -22,7 +22,7 @@ interface BudgetProgressProps {
 }
 
 export default function BudgetProgress({ transactions, month, year }: BudgetProgressProps) {
-  const { categories, loading: categoriesLoading } = useCategories('expense');
+  const { categories, loading: categoriesLoading } = useCategories();
   const { budgets, loading: budgetsLoading } = useBudgets(year, month);
 
   const categoriesById = useMemo(() => {
