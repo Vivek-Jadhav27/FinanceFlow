@@ -70,6 +70,8 @@ export function RecurringTransactionForm({ onFormSubmit }: { onFormSubmit: () =>
     }
   }
   
+  const uniqueCategories = Array.from(new Map(categories.map(cat => [cat.name, cat])).values());
+
   if (categoriesLoading) {
     return (
       <div className="space-y-4">
@@ -141,7 +143,7 @@ export function RecurringTransactionForm({ onFormSubmit }: { onFormSubmit: () =>
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {categories
+                  {uniqueCategories
                     .filter((c) => c.type === transactionType || c.type === 'all')
                     .map((c) => (
                       <SelectItem key={c.id} value={c.name}>

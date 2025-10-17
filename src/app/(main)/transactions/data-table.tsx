@@ -45,13 +45,23 @@ export function DataTable<TData extends Transaction, TValue>({
       notes: false,
       type: false,
     });
+
+  const [month, setMonth] = React.useState(new Date().getMonth() + 1);
+  const [year, setYear] = React.useState(new Date().getFullYear());
     
   const [columnFilters, setColumnFilters] =
     React.useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = React.useState<SortingState>([]);
 
+  const filteredData = React.useMemo(() => {
+    return data.filter(transaction => {
+      const transactionDate = new Date(transaction.date);
+      return transactionDate.getFullYear() === year && transactionDate.getMonth() + 1 === month;
+    });
+  }, [data, year, month]);
+
   const table = useReactTable({
-    data,
+    data: filteredData,
     columns,
     state: {
       sorting,
@@ -74,7 +84,13 @@ export function DataTable<TData extends Transaction, TValue>({
 
   return (
     <div className="space-y-4">
-      <DataTableToolbar table={table} />
+      <DataTableToolbar 
+        table={table} 
+        month={month}
+        year={year}
+        setMonth={setMonth}
+        setYear={setYear}
+      />
       <div className="overflow-x-auto rounded-md border">
         <Table>
           <TableHeader>

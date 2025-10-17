@@ -23,10 +23,15 @@ import { deleteTransactions } from '@/lib/firestore';
 import { toast } from '@/hooks/use-toast';
 import type { Transaction } from '@/lib/types';
 import { format } from 'date-fns';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 
 interface DataTableToolbarProps<TData extends { id: string }> {
   table: Table<TData>;
+  month: number;
+  year: number;
+  setMonth: (month: number) => void;
+  setYear: (year: number) => void;
 }
 
 const transactionTypes = [
@@ -66,11 +71,16 @@ function downloadCSV(csvString: string, filename: string) {
 
 export function DataTableToolbar<TData extends Transaction>({
   table,
+  month,
+  year,
+  setMonth,
+  setYear,
 }: DataTableToolbarProps<TData>) {
   const { categories } = useCategories();
   const isFiltered = table.getState().columnFilters.length > 0;
   
-  const categoryOptions = categories.map(c => ({ value: c.name, label: c.name }));
+  const uniqueCategories = Array.from(new Map(categories.map(cat => [cat.name, cat])).values());
+  const categoryOptions = uniqueCategories.map(c => ({ value: c.name, label: c.name }));
 
   const handleDeleteSelected = async () => {
     const selectedIds = table.getFilteredSelectedRowModel().rows.map(row => row.original.id);
@@ -100,12 +110,21 @@ export function DataTableToolbar<TData extends Transaction>({
       { key: 'notes', label: 'Notes' },
     ];
     const csv = convertToCSV(dataToExport, columnsToExport);
-    downloadCSV(csv, `transactions-${new Date().toISOString().split('T')[0]}.csv`);
+    downloadCSV(csv, `transactions-${year}-${month}.csv`);
      toast({
         title: 'Export successful',
         description: 'Your transactions have been exported to CSV.',
       });
   }
+  
+  const months = [
+    { value: 1, label: 'January' }, { value: 2, label: 'February' }, { value: 3, label: 'March' },
+    { value: 4, label: 'April' }, { value: 5, label: 'May' }, { value: 6, label: 'June' },
+    { value: 7, label: 'July' }, { value: 8, label: 'August' }, { value: 9, label: 'September' },
+    { value: 10, label: 'October' }, { value: 11, label: 'November' }, { value: 12, label: 'December' },
+  ];
+
+  const years = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i);
 
   return (
     <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -118,6 +137,24 @@ export function DataTableToolbar<TData extends Transaction>({
           }
           className="h-8 w-full sm:w-auto sm:flex-1 md:w-[150px] lg:w-[250px]"
         />
+        <div className="flex gap-2">
+            <Select value={String(month)} onValueChange={(value) => setMonth(Number(value))}>
+                <SelectTrigger className="h-8 w-[180px]">
+                    <SelectValue placeholder="Month" />
+                </SelectTrigger>
+                <SelectContent>
+                    {months.map(m => <SelectItem key={m.value} value={String(m.value)}>{m.label}</SelectItem>)}
+                </SelectContent>
+            </Select>
+            <Select value={String(year)} onValueChange={(value) => setYear(Number(value))}>
+                <SelectTrigger className="h-8 w-[120px]">
+                    <SelectValue placeholder="Year" />
+                </SelectTrigger>
+                <SelectContent>
+                    {years.map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
+                </SelectContent>
+            </Select>
+        </div>
         {table.getColumn('category') && (
           <DataTableFacetedFilter
             column={table.getColumn('category')}

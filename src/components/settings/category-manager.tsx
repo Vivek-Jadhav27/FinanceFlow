@@ -39,6 +39,8 @@ export default function CategoryManager() {
     }
   };
 
+  const uniqueCategories = Array.from(new Map(categories.map(cat => [cat.name, cat])).values());
+
   const renderCategoryList = (title: string, list: typeof categories) => (
     <div>
       <h4 className="mb-2 text-lg font-semibold">{title}</h4>
@@ -114,11 +116,11 @@ export default function CategoryManager() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {renderCategoryList(
               'Expenses',
-              categories.filter((c) => c.type === 'expense' || c.type === 'all')
+              uniqueCategories.filter((c) => c.type === 'expense' || c.type === 'all')
             )}
             {renderCategoryList(
               'Income',
-              categories.filter((c) => c.type === 'income')
+              uniqueCategories.filter((c) => c.type === 'income')
             )}
           </div>
         )}

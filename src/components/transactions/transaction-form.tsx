@@ -90,6 +90,8 @@ export function TransactionForm({ onFormSubmit, transaction }: TransactionFormPr
     }
   }
   
+  const uniqueCategories = Array.from(new Map(categories.map(cat => [cat.name, cat])).values());
+
   if (categoriesLoading) {
     return (
       <div className="space-y-4">
@@ -161,7 +163,7 @@ export function TransactionForm({ onFormSubmit, transaction }: TransactionFormPr
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {categories
+                  {uniqueCategories
                     .filter((c) => c.type === transactionType || c.type === 'all')
                     .map((c) => (
                       <SelectItem key={c.id} value={c.name}>
