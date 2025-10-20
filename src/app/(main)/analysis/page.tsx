@@ -21,83 +21,82 @@ export default function AnalysisPage() {
   const goToNextMonth = () => {
     setCurrentDate((prev) => addMonths(prev, 1));
   };
+
+  const filteredTransactions = transactions.filter(
+    (t) =>
+      t.date.getMonth() === currentDate.getMonth() &&
+      t.date.getFullYear() === currentDate.getFullYear()
+  );
+
+  const expenseTransactions = filteredTransactions.filter((t) => t.type === 'expense');
   
   const month = currentDate.getMonth() + 1;
   const year = currentDate.getFullYear();
 
-  const filteredTransactions = transactions.filter(t => {
-    const transactionDate = new Date(t.date);
-    return transactionDate.getFullYear() === year && transactionDate.getMonth() + 1 === month;
-  });
+  if (loading) {
+    return (
+       <div className="space-y-6">
+          <Skeleton className="h-28" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+           <Skeleton className="h-96" />
+           <Skeleton className="h-96" />
+        </div>
+         <Skeleton className="h-96" />
+      </div>
+    )
+  }
 
   return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-      <div className="lg:col-span-3">
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Spending Analysis</CardTitle>
+              <CardDescription>
+                An overview of your finances for {format(currentDate, 'MMMM yyyy')}
+              </CardDescription>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="icon" onClick={goToPreviousMonth}>
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button variant="outline" size="icon" onClick={goToNextMonth}>
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+      </Card>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
-                <div>
-                    <CardTitle>Monthly Trend</CardTitle>
-                    <CardDescription>Income vs. Expense</CardDescription>
-                </div>
-                <div className="flex items-center gap-2">
-                <Button onClick={goToPreviousMonth} size="icon" variant="outline">
-                    <ChevronLeft className="h-4 w-4" />
-                </Button>
-                <span className="w-32 text-center font-semibold">
-                    {format(currentDate, 'MMMM yyyy')}
-                </span>
-                <Button onClick={goToNextMonth} size="icon" variant="outline">
-                    <ChevronRight className="h-4 w-4" />
-                </Button>
-                </div>
-            </div>
+            <CardTitle>Expense Breakdown</CardTitle>
           </CardHeader>
           <CardContent>
-          {loading ? (
-              <Skeleton className="h-[350px] w-full" />
+            {expenseTransactions.length > 0 ? (
+              <SpendingPieChart transactions={expenseTransactions} />
             ) : (
-              <MonthlyTrendChart transactions={transactions} />
+              <div className="flex h-[350px] items-center justify-center text-muted-foreground">
+                No expense data for this month.
+              </div>
             )}
           </CardContent>
         </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Budget Progress</CardTitle>
+            <CardDescription>
+              Track your spending against your monthly budgets.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <BudgetProgress transactions={expenseTransactions} month={month} year={year} />
+          </CardContent>
+        </Card>
       </div>
-      
-      <Card className="lg:col-span-2">
-        <CardHeader>
-          <CardTitle>Spending by Category</CardTitle>
-          <CardDescription>A breakdown of your spending for {format(currentDate, 'MMMM')}.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-              <Skeleton className="h-[350px] w-full" />
-            ) : (
-              <SpendingPieChart transactions={filteredTransactions} />
-            )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Budget Progress</CardTitle>
-          <CardDescription>How you&apos;re doing against your budget for {format(currentDate, 'MMMM')}.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="space-y-4">
-                <Skeleton className="h-4 w-1/4" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-3 w-1/3" />
-            </div>
-          ) : (
-            <BudgetProgress 
-                transactions={filteredTransactions}
-                month={month}
-                year={year}
-            />
-          )}
-        </CardContent>
-      </Card>
+      <MonthlyTrendChart transactions={transactions} />
     </div>
   );
 }
