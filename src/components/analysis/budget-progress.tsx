@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useCategories } from '@/hooks/use-categories';
 import {
@@ -32,10 +32,18 @@ export default function BudgetProgress({ transactions, month, year }: BudgetProg
   const spendingByCategory = useMemo(() => {
     const spendingMap = new Map<string, number>();
     transactions.forEach((t) => {
-        const category = categories.find(c => c.name === t.category)
-        if (category) {
-            spendingMap.set(category.id, (spendingMap.get(category.id) || 0) + t.amount);
-        }
+      if (t.type !== "expense") return;
+
+      const matchedCategory = categories.find(
+        (c) => c.name.trim().toLowerCase() === t.category.trim().toLowerCase()
+      );
+
+      if (matchedCategory) {
+        spendingMap.set(
+          matchedCategory.name, // use **name** as key instead of id
+          (spendingMap.get(matchedCategory.name) || 0) + t.amount
+        );
+      }
     });
     return spendingMap;
   }, [transactions, categories]);
