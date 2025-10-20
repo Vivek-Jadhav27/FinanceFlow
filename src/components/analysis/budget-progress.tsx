@@ -31,38 +31,40 @@ export default function BudgetProgress({ transactions, month, year }: BudgetProg
 
   const spendingByCategory = useMemo(() => {
     const spendingMap = new Map<string, number>();
-    transactions.forEach((t) => {
-        const category = categories.find(c => c.name === t.category)
+    transactions
+      .filter((t) => t.type === 'expense')
+      .forEach((t) => {
+        const category = categories.find((c) => c.name === t.category);
         if (category) {
-            spendingMap.set(category.id, (spendingMap.get(category.id) || 0) + t.amount);
+          spendingMap.set(category.id, (spendingMap.get(category.id) || 0) + t.amount);
         }
-    });
+      });
     return spendingMap;
   }, [transactions, categories]);
-  
+
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: 'INR',
     }).format(amount);
   };
-  
+
   const loading = categoriesLoading || budgetsLoading;
 
   if (loading) {
     return (
-        <div className="space-y-4">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="space-y-2">
-              <Skeleton className="h-4 w-1/4" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-3 w-1/3" />
-            </div>
-          ))}
-        </div>
+      <div className="space-y-4">
+        {[...Array(3)].map((_, i) => (
+          <div key={i} className="space-y-2">
+            <Skeleton className="h-4 w-1/4" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-3 w-1/3" />
+          </div>
+        ))}
+      </div>
     );
   }
-  
+
   if (budgets.length === 0) {
     return (
       <div className="flex h-[350px] items-center justify-center text-center text-muted-foreground">
@@ -80,9 +82,9 @@ export default function BudgetProgress({ transactions, month, year }: BudgetProg
         if (!category) return null;
 
         const spent = spendingByCategory.get(category.id) || 0;
-        const progress = Math.min((spent / budget.amount) * 100, 100);
+        const progress = budget.amount > 0 ? Math.min((spent / budget.amount) * 100, 100) : 0;
         const Icon = getIconForCategory(category.icon);
-        
+
         let progressColor = 'bg-primary';
         if (progress > 90) progressColor = 'bg-destructive';
         else if (progress > 75) progressColor = 'bg-yellow-500';
