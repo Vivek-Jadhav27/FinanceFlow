@@ -1,19 +1,19 @@
 "use client";
 
-import { useCategories } from '@/hooks/use-categories';
+import { useCategories } from "@/hooks/use-categories";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Progress } from '@/components/ui/progress';
-import { useMemo } from 'react';
-import type { Transaction } from '@/lib/types';
-import { getIconForCategory } from '@/lib/data';
-import { useBudgets } from '@/hooks/use-budgets';
+} from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
+import { useMemo } from "react";
+import type { Transaction } from "@/lib/types";
+import { getIconForCategory } from "@/lib/data";
+import { useBudgets } from "@/hooks/use-budgets";
 
 interface BudgetProgressProps {
   transactions: Transaction[];
@@ -21,12 +21,16 @@ interface BudgetProgressProps {
   year: number;
 }
 
-export default function BudgetProgress({ transactions, month, year }: BudgetProgressProps) {
+export default function BudgetProgress({
+  transactions,
+  month,
+  year,
+}: BudgetProgressProps) {
   const { categories, loading: categoriesLoading } = useCategories();
   const { budgets, loading: budgetsLoading } = useBudgets(year, month);
 
   const categoriesById = useMemo(() => {
-    return new Map(categories.map(c => [c.id, c]));
+    return new Map(categories.map((c) => [c.id, c]));
   }, [categories]);
 
   const spendingByCategory = useMemo(() => {
@@ -47,33 +51,33 @@ export default function BudgetProgress({ transactions, month, year }: BudgetProg
     });
     return spendingMap;
   }, [transactions, categories]);
-  
+
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
     }).format(amount);
   };
-  
+
   const loading = categoriesLoading || budgetsLoading;
 
   if (loading) {
     return (
-        <div className="space-y-4">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="space-y-2">
-              <Skeleton className="h-4 w-1/4" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-3 w-1/3" />
-            </div>
-          ))}
-        </div>
+      <div className="space-y-4">
+        {[...Array(3)].map((_, i) => (
+          <div key={i} className="space-y-2">
+            <Skeleton className="h-4 w-1/4" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-3 w-1/3" />
+          </div>
+        ))}
+      </div>
     );
   }
-  
+
   if (budgets.length === 0) {
     return (
-      <div className="flex h-[350px] items-center justify-center text-center text-muted-foreground">
+      <div className="flex h- [350px] items-center justify-center text-center text-muted-foreground">
         No budgets set for this month.
         <br />
         You can set budgets for your expense categories in the Settings page.
@@ -87,13 +91,13 @@ export default function BudgetProgress({ transactions, month, year }: BudgetProg
         const category = categoriesById.get(budget.categoryId);
         if (!category) return null;
 
-        const spent = spendingByCategory.get(category.id) || 0;
+        const spent = spendingByCategory.get(category.name) || 0;
         const progress = Math.min((spent / budget.amount) * 100, 100);
         const Icon = getIconForCategory(category.icon);
-        
-        let progressColor = 'bg-primary';
-        if (progress > 90) progressColor = 'bg-destructive';
-        else if (progress > 75) progressColor = 'bg-yellow-500';
+
+        let progressColor = "bg-primary";
+        if (progress > 90) progressColor = "bg-destructive";
+        else if (progress > 75) progressColor = "bg-yellow-500";
 
         return (
           <div key={budget.id}>
@@ -106,7 +110,11 @@ export default function BudgetProgress({ transactions, month, year }: BudgetProg
                 {formatCurrency(spent)} / {formatCurrency(budget.amount)}
               </span>
             </div>
-            <Progress value={progress} className="h-2" indicatorClassName={progressColor} />
+            <Progress
+              value={progress}
+              className="h-2"
+              indicatorClassName={progressColor}
+            />
           </div>
         );
       })}
