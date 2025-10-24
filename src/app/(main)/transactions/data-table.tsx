@@ -42,7 +42,7 @@ export function DataTable<TData extends Transaction, TValue>({
 
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({
-      notes: false,
+      notes: true,
       type: false,
     });
 
