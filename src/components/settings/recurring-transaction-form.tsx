@@ -70,7 +70,7 @@ export function RecurringTransactionForm({ onFormSubmit }: { onFormSubmit: () =>
     }
   }
   
-  const uniqueCategories = Array.from(new Map(categories.map(cat => [cat.name, cat])).values());
+  const uniqueCategories = categories;
 
   if (categoriesLoading) {
     return (

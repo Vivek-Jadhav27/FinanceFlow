@@ -19,7 +19,7 @@ import {
 import { app, db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { doc, setDoc } from 'firebase/firestore';
-import { addInitialCategories, generateDueRecurringTransactions } from '@/lib/firestore';
+import { generateDueRecurringTransactions } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
 
 const auth = getAuth(app);
@@ -87,7 +87,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     // Add default categories for the new user
-    await addInitialCategories(userId);
 
     // Manually update the user state because onAuthStateChanged might be slow
     setUser({ ...userCredential.user, displayName: name });

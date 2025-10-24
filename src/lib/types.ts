@@ -18,6 +18,7 @@ export type Category = {
   type: TransactionType | 'all';
   color: string;
   isCustom: boolean;
+  createdBy?: string;
 };
 
 export type RecurringTransaction = {

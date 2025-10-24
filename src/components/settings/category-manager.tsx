@@ -39,7 +39,7 @@ export default function CategoryManager() {
     }
   };
 
-  const uniqueCategories = Array.from(new Map(categories.map(cat => [cat.name, cat])).values());
+  const uniqueCategories = categories;
 
   const renderCategoryList = (title: string, list: typeof categories) => (
     <div>

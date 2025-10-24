@@ -40,7 +40,7 @@ export default function BudgetManager() {
   const [budgetValues, setBudgetValues] = React.useState<Record<string, number>>({});
   const [isSuccessAlertOpen, setIsSuccessAlertOpen] = React.useState(false);
   
-  const uniqueCategories = Array.from(new Map(categories.map(cat => [cat.name, cat])).values());
+  const uniqueCategories = categories;
   const expenseCategories = uniqueCategories.filter(c => c.type === 'expense' || c.type === 'all');
   
   const totalIncome = React.useMemo(() => {

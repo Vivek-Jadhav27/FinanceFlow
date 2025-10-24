@@ -79,7 +79,7 @@ export function DataTableToolbar<TData extends Transaction>({
   const { categories } = useCategories();
   const isFiltered = table.getState().columnFilters.length > 0;
   
-  const uniqueCategories = Array.from(new Map(categories.map(cat => [cat.name, cat])).values());
+  const uniqueCategories = categories;
   const categoryOptions = uniqueCategories.map(c => ({ value: c.name, label: c.name }));
 
   const handleDeleteSelected = async () => {

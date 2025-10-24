@@ -10,12 +10,19 @@ import {
   writeBatch,
   getDocs,
   updateDoc,
-  Timestamp
+  Timestamp,
+  where,
 } from "firebase/firestore";
-import type { Category, Transaction, RecurringTransaction, Goal } from "./types";
+import type {
+  Category,
+  Transaction,
+  RecurringTransaction,
+  Goal,
+} from "./types";
 import type { Unsubscribe } from "firebase/firestore";
 import { defaultCategories } from "./data";
 import { subMonths, isBefore, startOfMonth, setDate, endOfDay } from "date-fns";
+import { create } from "domain";
 
 // Transaction Functions
 function getTransactionsCollectionRef() {
@@ -27,25 +34,13 @@ function getTransactionsCollectionRef() {
 function getCategoriesCollectionRef() {
   const user = auth.currentUser;
   if (!user) throw new Error("User not authenticated");
-  return collection(db, "users", user.uid, "categories");
+  return collection(db, "categories");
 }
 
 function getRecurringTransactionsCollectionRef() {
   const user = auth.currentUser;
   if (!user) throw new Error("User not authenticated");
   return collection(db, "users", user.uid, "recurringTransactions");
-}
-
-export async function addInitialCategories(userId: string) {
-  const batch = writeBatch(db);
-  const categoriesCollectionRef = collection(db, "users", userId, "categories");
-
-  defaultCategories.forEach((category) => {
-    const docRef = doc(categoriesCollectionRef);
-    batch.set(docRef, { ...category, isCustom: false });
-  });
-
-  await batch.commit();
 }
 
 export async function addTransaction(
@@ -140,14 +135,15 @@ export function listenToTransactions(
 }
 
 export async function addCategory(
-  category: Omit<Category, "id" | "isCustom" | "budget">
+  category: Omit<Category, "id" | "isCustom" | "createdBy">
 ) {
   try {
     await addDoc(getCategoriesCollectionRef(), {
       ...category,
       isCustom: true,
-      budget: 0,
+      createdBy: auth.currentUser?.uid,
     });
+    listenToCategories(() => {});
   } catch (error) {
     console.error("Error adding category: ", error);
     throw new Error("Failed to add category");
@@ -173,26 +169,42 @@ export async function deleteCategory(id: string) {
   }
 }
 
-export function listenToCategories(
+export async function listenToCategories(
   callback: (categories: Category[]) => void
-): Unsubscribe | (() => void) {
+): Promise<() => void> {
   const user = auth.currentUser;
   if (!user) {
     callback([]);
     return () => {};
   }
 
-  const q = query(getCategoriesCollectionRef(), orderBy("name"));
+  // Collection reference
+  const categoriesRef = getCategoriesCollectionRef();
 
-  const unsubscribe = onSnapshot(
-    q,
-    (querySnapshot) => {
+  // Fetch system categories
+  const systemQuery = query(
+    categoriesRef,
+    where("createdBy", "==", "system"),
+  );
+  const userQuery = query(
+    categoriesRef,
+    where("createdBy", "==", user.uid),
+  );
+
+  let isCancelled = false;
+
+  async function fetchCategories() {
+    try {
+      const [systemSnap, userSnap] = await Promise.all([
+        getDocs(systemQuery),
+        getDocs(userQuery),
+      ]);
+
+      if (isCancelled) return;
+
       const categories: Category[] = [];
-      if (querySnapshot.empty) {
-        // Handled by auth context, but as a fallback
-        addInitialCategories(user.uid);
-      }
-      querySnapshot.forEach((doc) => {
+
+      systemSnap.forEach((doc) => {
         const data = doc.data();
         categories.push({
           id: doc.id,
@@ -201,16 +213,41 @@ export function listenToCategories(
           type: data.type,
           color: data.color,
           isCustom: data.isCustom,
+          createdBy: data.createdBy,
         });
       });
-      callback(categories);
-    },
-    (error) => {
-      console.error("Error listening to categories: ", error);
-    }
-  );
+      
+      console.log("Categories fetched successfully : ", categories);
+      userSnap.forEach((doc) => {
+        const data = doc.data();
+        categories.push({
+          id: doc.id,
+          name: data.name,
+          icon: data.icon,
+          type: data.type,
+          color: data.color,
+          isCustom: data.isCustom,
+          createdBy: data.createdBy,
+        });
+      });
 
-  return unsubscribe;
+      // Sort final list by name
+      // categories.sort((a, b) => a.name.localeCompare(b.name));
+      
+      callback(categories);
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+      callback([]);
+    }
+  }
+
+  // Initial fetch
+  fetchCategories();
+
+  // Return a dummy unsubscribe (no real-time listener here)
+  return () => {
+    isCancelled = true;
+  };
 }
 
 export async function addRecurringTransaction(
@@ -368,7 +405,6 @@ export async function generateDueRecurringTransactions(
   }
 }
 
-
 // Goals Functions
 function getGoalsCollectionRef() {
   const user = auth.currentUser;
@@ -376,42 +412,47 @@ function getGoalsCollectionRef() {
   return collection(db, "users", user.uid, "goals");
 }
 
-export async function addGoal(goal: Omit<Goal, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'savedAmount'>) {
-    const user = auth.currentUser;
-    if (!user) throw new Error("User not authenticated");
+export async function addGoal(
+  goal: Omit<Goal, "id" | "userId" | "createdAt" | "updatedAt" | "savedAmount">
+) {
+  const user = auth.currentUser;
+  if (!user) throw new Error("User not authenticated");
 
-    await addDoc(getGoalsCollectionRef(), {
-        ...goal,
-        userId: user.uid,
-        savedAmount: 0,
-        createdAt: Timestamp.now(),
-        updatedAt: Timestamp.now(),
-    });
+  await addDoc(getGoalsCollectionRef(), {
+    ...goal,
+    userId: user.uid,
+    savedAmount: 0,
+    createdAt: Timestamp.now(),
+    updatedAt: Timestamp.now(),
+  });
 }
 
-export async function updateGoal(id: string, data: Partial<Omit<Goal, 'id' | 'userId' | 'createdAt'>>) {
-    const docRef = doc(getGoalsCollectionRef(), id);
-    await updateDoc(docRef, {
-        ...data,
-        updatedAt: Timestamp.now(),
-    });
+export async function updateGoal(
+  id: string,
+  data: Partial<Omit<Goal, "id" | "userId" | "createdAt">>
+) {
+  const docRef = doc(getGoalsCollectionRef(), id);
+  await updateDoc(docRef, {
+    ...data,
+    updatedAt: Timestamp.now(),
+  });
 }
 
 export async function deleteGoal(id: string) {
-    await deleteDoc(doc(getGoalsCollectionRef(), id));
+  await deleteDoc(doc(getGoalsCollectionRef(), id));
 }
 
 export function listenToGoals(callback: (goals: Goal[]) => void): Unsubscribe {
-    const user = auth.currentUser;
-    if (!user) return () => {};
+  const user = auth.currentUser;
+  if (!user) return () => {};
 
-    const q = query(getGoalsCollectionRef(), orderBy("targetDate", "asc"));
+  const q = query(getGoalsCollectionRef(), orderBy("targetDate", "asc"));
 
-    return onSnapshot(q, (querySnapshot) => {
-        const goals = querySnapshot.docs.map(doc => ({
-            id: doc.id,
-            ...(doc.data() as Omit<Goal, 'id'>)
-        }));
-        callback(goals);
-    });
+  return onSnapshot(q, (querySnapshot) => {
+    const goals = querySnapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...(doc.data() as Omit<Goal, "id">),
+    }));
+    callback(goals);
+  });
 }

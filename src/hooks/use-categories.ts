@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
-import { listenToCategories } from '@/lib/firestore';
-import type { Category } from '@/lib/types';
-import { useAuth } from '@/context/auth-context';
+import { useState, useEffect } from "react";
+import { listenToCategories } from "@/lib/firestore";
+import type { Category } from "@/lib/types";
+import { useAuth } from "@/context/auth-context";
 
 export function useCategories() {
   const { user } = useAuth();
@@ -10,18 +10,34 @@ export function useCategories() {
 
   useEffect(() => {
     if (!user) {
-      setLoading(false);
       setCategories([]);
+      setLoading(false);
       return;
     }
 
-    setLoading(true);
-    const unsubscribe = listenToCategories((newCategories) => {
-      setCategories(newCategories);
-      setLoading(false);
-    });
+    let unsubscribe: () => void = () => {};
 
-    return () => unsubscribe();
+    setLoading(true);
+
+    async function fetchCategories() {
+      try {
+        // Await the async function to get the unsubscribe callback
+        unsubscribe = await listenToCategories((newCategories) => {
+          setCategories(newCategories);
+          setLoading(false);
+        });
+      } catch (error) {
+        console.error("Failed to fetch categories:", error);
+        setCategories([]);
+        setLoading(false);
+      }
+    }
+
+    fetchCategories();
+
+    return () => {
+      unsubscribe(); // cleanup
+    };
   }, [user]);
 
   return { categories, loading };

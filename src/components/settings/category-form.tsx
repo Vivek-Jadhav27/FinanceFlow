@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { Button } from '@/components/ui/button';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -11,42 +11,42 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { toast } from '@/hooks/use-toast';
-import { addCategory } from '@/lib/firestore';
+} from "@/components/ui/select";
+import { toast } from "@/hooks/use-toast";
+import { addCategory, listenToCategories } from "@/lib/firestore";
 
 const formSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters'),
-  type: z.enum(['income', 'expense']),
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  type: z.enum(["income", "expense"]),
   budget: z.coerce.number().optional(),
 });
 
 type CategoryFormValues = z.infer<typeof formSchema>;
 
 const generateColor = () => {
-    const randomColor = Math.floor(Math.random()*16777215).toString(16);
-    return `#${randomColor.padStart(6, '0')}`;
-}
+  const randomColor = Math.floor(Math.random() * 16777215).toString(16);
+  return `#${randomColor.padStart(6, "0")}`;
+};
 
 export function CategoryForm({ onFormSubmit }: { onFormSubmit: () => void }) {
   const form = useForm<CategoryFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: '',
-      type: 'expense',
+      name: "",
+      type: "expense",
       budget: 0,
     },
   });
 
-  const categoryType = form.watch('type');
+  const categoryType = form.watch("type");
 
   async function onSubmit(values: CategoryFormValues) {
     try {
@@ -57,16 +57,16 @@ export function CategoryForm({ onFormSubmit }: { onFormSubmit: () => void }) {
         color: generateColor(),
       });
       toast({
-        title: 'Category added',
-        description: 'Your new category has been saved.',
+        title: "Category added",
+        description: "Your new category has been saved.",
       });
       form.reset();
       onFormSubmit();
     } catch (error) {
-       toast({
-        title: 'Error',
-        description: 'There was an error adding your category.',
-        variant: 'destructive'
+      toast({
+        title: "Error",
+        description: "There was an error adding your category.",
+        variant: "destructive",
       });
     }
   }
@@ -94,7 +94,10 @@ export function CategoryForm({ onFormSubmit }: { onFormSubmit: () => void }) {
             <FormItem>
               <FormLabel>Type</FormLabel>
               <FormControl>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Select category type" />
                   </SelectTrigger>
@@ -108,7 +111,7 @@ export function CategoryForm({ onFormSubmit }: { onFormSubmit: () => void }) {
             </FormItem>
           )}
         />
-        {categoryType === 'expense' && (
+        {categoryType === "expense" && (
           <FormField
             control={form.control}
             name="budget"
@@ -121,8 +124,12 @@ export function CategoryForm({ onFormSubmit }: { onFormSubmit: () => void }) {
                     placeholder="0.00"
                     step="0.01"
                     {...field}
-                     value={field.value ?? ''}
-                     onChange={e => field.onChange(e.target.value === '' ? '' : e.target.valueAsNumber)}
+                    value={field.value ?? ""}
+                    onChange={(e) =>
+                      field.onChange(
+                        e.target.value === "" ? "" : e.target.valueAsNumber
+                      )
+                    }
                   />
                 </FormControl>
                 <FormMessage />

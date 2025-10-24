@@ -1,0 +1,116 @@
+{
+    "ZbBTVEJQa5w1LUn3zG7W": {
+        "name": "Rent",
+        "icon": "home",
+        "color": "#FFB300",
+        "isCustom": false,
+        "createdBy": "system",
+        "type": "expense"
+    },
+    "InfcNdXeqZI8VzKjNR8W": {
+        "name": "House Hold",
+        "icon": "house",
+        "color": "#42A5F5",
+        "isCustom": false,
+        "createdBy": "system",
+        "type": "expense"
+    },
+    "of2Knko0euWm32fGSTfx": {
+        "name": "Transportation",
+        "icon": "directions_car",
+        "color": "#7E57C2",
+        "isCustom": false,
+        "createdBy": "system",
+        "type": "expense"
+    },
+    "qSuZ5DhDXak4b95nt0hZ": {
+        "name": "Food",
+        "icon": "restaurant",
+        "color": "#EF5350",
+        "isCustom": false,
+        "createdBy": "system",
+        "type": "expense"
+    },
+    "yx8LBEXLeeNW5p3sm13m": {
+        "name": "Miscellaneous",
+        "icon": "category",
+        "color": "#9E9E9E",
+        "isCustom": false,
+        "createdBy": "system",
+        "type": "expense"
+    },
+    "b4NicxkaX9sCHjoPPb84": {
+        "name": "Other",
+        "icon": "more_horiz",
+        "color": "#8D6E63",
+        "isCustom": false,
+        "createdBy": "system",
+        "type": "expense"
+    },
+    "qUeUlrMVxDHupGXK7j7K": {
+        "name": "Groceries",
+        "icon": "shopping_cart",
+        "color": "#66BB6A",
+        "isCustom": false,
+        "createdBy": "system",
+        "type": "expense"
+    },
+    "yPnTjzVraae4SuxaoUfm": {
+        "name": "Enjoyment",
+        "icon": "celebration",
+        "color": "#F06292",
+        "isCustom": false,
+        "createdBy": "system",
+        "type": "expense"
+    },
+    "bANCNIAJwVmWkSMBVCEh": {
+        "name": "Emergency Fund",
+        "icon": "savings",
+        "color": "#29B6F6",
+        "isCustom": false,
+        "createdBy": "system",
+        "type": "savings"
+    },
+    "9jSlMlG7tGWXFekNJqC6": {
+        "name": "Gifts",
+        "icon": "card_giftcard",
+        "color": "#AB47BC",
+        "isCustom": false,
+        "createdBy": "system",
+        "type": "expense"
+    },
+    "ME8uWpaawvBMo3M15Z26": {
+        "color": "hsl(var(--chart-2))",
+        "icon": "BadgePercent",
+        "isCustom": false,
+        "createdBy": "system",
+        "name": "Cashback",
+        "type": "income"
+    },
+    "Em3yw3yVwivujGZMBpGe": {
+        "color": "hsl(var(--chart-1))",
+        "icon": "Landmark",
+        "isCustom": false,
+        "createdBy": "system",
+        "name": "Salary",
+        "type": "income"
+    },
+    "siUXxazkvay4Pn6iIPwu": {
+        "budget": 0,
+        "color": "#efffa0",
+        "icon": "P",
+        "isCustom": true,
+        "name": "Petrol",
+        "type": "expense",
+        "createdBy": "Abhay"
+    },
+    "e3cLQT3B7seTOCBA5uaZ": {
+        "budget": 0,
+        "color": "#1d91f9",
+        "icon": "G",
+        "isCustom": true,
+        "name": "Gold",
+        "type": "expense",
+        "createdBy": "Abhay"
+    }
+}
