@@ -76,9 +76,9 @@ export default function RecentTransactions({
                 </AvatarFallback>
               </Avatar>
               <div className="ml-4 space-y-1">
-                <p className="text-sm font-medium leading-none">{t.category}</p>
+                <p className="text-sm font-medium leading-none">{t.category} - {format(t.date, 'MMM d, yyyy')}</p>
                 <p className="text-sm text-muted-foreground">
-                   {showAll ? format(t.date, 'MMM d, yyyy') : (t.notes || 'No notes')}
+                   {(t.notes || 'No notes')}
                 </p>
               </div>
                <Badge
