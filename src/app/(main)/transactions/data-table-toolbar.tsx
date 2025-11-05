@@ -159,7 +159,10 @@ export function DataTableToolbar<TData extends Transaction>({
           <DataTableFacetedFilter
             column={table.getColumn('category')}
             title="Category"
-            options={categoryOptions}
+            options={categoryOptions.filter(
+              (option, index, self) =>
+                index === self.findIndex((t) => t.label === option.label)
+            )}
           />
         )}
         {table.getColumn('type') && (
